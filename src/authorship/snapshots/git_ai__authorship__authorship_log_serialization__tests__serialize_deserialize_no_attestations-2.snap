@@ -9,6 +9,7 @@ AuthorshipLogV3 {
         git_ai_version: Some(
             "development",
         ),
+        yooagent_version: None,
         base_commit_sha: "abc123",
         prompts: {
             "c9883b05a2487d6d": PromptRecord {

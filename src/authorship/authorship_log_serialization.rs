@@ -20,11 +20,21 @@ pub const GIT_AI_VERSION: &str = concat!("development:", env!("CARGO_PKG_VERSION
 #[cfg(not(debug_assertions))]
 pub const GIT_AI_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Short commit hash of the YooAgent build that wrote a note, injected by the
+/// release workflow as `YOOAGENT_COMMIT`.
+///
+/// Deliberately `option_env!` rather than `env!`: local, test and source-tarball
+/// builds leave it unset, and omitting the field is more honest there than
+/// claiming a commit the build cannot vouch for.
+pub const YOOAGENT_VERSION: Option<&str> = option_env!("YOOAGENT_COMMIT");
+
 /// Metadata section that goes below the divider as JSON
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AuthorshipMetadata {
     pub schema_version: String,
     pub git_ai_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub yooagent_version: Option<String>,
     pub base_commit_sha: String,
     pub prompts: BTreeMap<String, PromptRecord>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -38,6 +48,7 @@ impl AuthorshipMetadata {
         Self {
             schema_version: AUTHORSHIP_LOG_VERSION.to_string(),
             git_ai_version: Some(GIT_AI_VERSION.to_string()),
+            yooagent_version: YOOAGENT_VERSION.map(str::to_string),
             base_commit_sha: String::new(),
             prompts: BTreeMap::new(),
             humans: BTreeMap::new(),
@@ -531,6 +542,58 @@ mod tests {
     fn test_parse_line_ranges() {
         let ranges = parse_line_ranges("1,2,19-222").unwrap();
         assert_debug_snapshot!(ranges);
+    }
+
+    #[test]
+    fn metadata_round_trips_yooagent_version() {
+        let json = r#"{
+            "schema_version": "authorship/3.0.0",
+            "git_ai_version": "1.6.23",
+            "base_commit_sha": "abc1230000000000000000000000000000000000",
+            "prompts": {},
+            "yooagent_version": "deadbee"
+        }"#;
+
+        let parsed: AuthorshipMetadata =
+            serde_json::from_str(json).expect("metadata with yooagent_version should parse");
+        let reserialized = serde_json::to_string(&parsed).expect("metadata should serialize");
+
+        assert!(
+            reserialized.contains(r#""yooagent_version":"deadbee""#),
+            "yooagent_version was dropped on round-trip: {reserialized}"
+        );
+    }
+
+    #[test]
+    fn metadata_new_carries_the_injected_yooagent_version() {
+        // Tracks whatever the build was stamped with: Some(hash) when the release
+        // workflow set YOOAGENT_COMMIT, None for local, test and tarball builds.
+        // Run with `YOOAGENT_COMMIT=abc1234 cargo test` to exercise the Some arm.
+        assert_eq!(
+            AuthorshipMetadata::new().yooagent_version.as_deref(),
+            YOOAGENT_VERSION
+        );
+    }
+
+    #[test]
+    fn metadata_without_yooagent_version_stays_absent() {
+        // Notes from upstream git-ai -- and from any build where YOOAGENT_COMMIT
+        // is unset -- must keep parsing, and must not gain a null key on rewrite.
+        let json = r#"{
+            "schema_version": "authorship/3.0.0",
+            "git_ai_version": "1.6.23",
+            "base_commit_sha": "abc1230000000000000000000000000000000000",
+            "prompts": {}
+        }"#;
+
+        let parsed: AuthorshipMetadata =
+            serde_json::from_str(json).expect("metadata without yooagent_version should parse");
+        let reserialized = serde_json::to_string(&parsed).expect("metadata should serialize");
+
+        assert!(
+            !reserialized.contains("yooagent_version"),
+            "an absent yooagent_version must not be serialized: {reserialized}"
+        );
     }
 
     #[test]

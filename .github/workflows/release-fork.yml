@@ -73,6 +73,10 @@ jobs:
         run: |
           VERSION=$(grep '^version = ' Cargo.toml | cut -d'"' -f2)
           echo "version=v$VERSION" >> $GITHUB_OUTPUT
+          # Stamped into the binary as YOOAGENT_COMMIT so authorship notes record
+          # exactly which build wrote them. github.sha is the full 40 chars and
+          # workflow expressions cannot slice, so shorten it here.
+          echo "short_sha=$(echo "${GITHUB_SHA}" | cut -c1-7)" >> $GITHUB_OUTPUT
 
       # Linux builds run inside Ubuntu 22.04 with musl so the binary is
       # statically linked and carries no GLIBC dependency.
@@ -84,6 +88,7 @@ jobs:
             -w /workspace \
             -e DEBIAN_FRONTEND=noninteractive \
             -e OSS_BUILD="1" \
+            -e YOOAGENT_COMMIT="${{ steps.get-version.outputs.short_sha }}" \
             ${{ matrix.docker_image }} \
             bash -c "
               apt-get update && \
@@ -119,6 +124,7 @@ jobs:
         env:
           CARGO_INCREMENTAL: 0
           OSS_BUILD: "1"
+          YOOAGENT_COMMIT: ${{ steps.get-version.outputs.short_sha }}
 
       # Windows ARM64 has no usable `strip`, so symbols are dropped by rustc.
       - name: Build release binary (Windows ARM64 with LLVM strip)
@@ -128,6 +134,7 @@ jobs:
         env:
           CARGO_INCREMENTAL: 0
           OSS_BUILD: "1"
+          YOOAGENT_COMMIT: ${{ steps.get-version.outputs.short_sha }}
           RUSTFLAGS: "-C strip=symbols"
 
       - name: Verify binary is statically linked (Linux)
