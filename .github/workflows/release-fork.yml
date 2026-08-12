@@ -1,4 +1,4 @@
-name: Fork Release
+name: GitAI Release
 
 # Fork-local release pipeline: builds unsigned binaries for every supported
 # platform and publishes them to this repository's Releases.
