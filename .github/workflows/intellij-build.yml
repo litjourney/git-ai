@@ -7,6 +7,11 @@
 
 name: IntelliJ Plugin Build
 on:
+  # Fork-local addition: the push trigger below is pinned to `main`, which this
+  # fork keeps in sync with upstream rather than developing on, so without a
+  # manual trigger there is no way to produce an installable plugin artifact
+  # outside of a pull request that happens to touch agent-support/intellij/**.
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
