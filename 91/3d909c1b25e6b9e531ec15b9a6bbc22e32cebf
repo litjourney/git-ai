@@ -1,0 +1,23 @@
+.github/CODEOWNERS
+  s_7a494fcda2a5d8::t_f16827e77b2574 4-5
+  s_7a494fcda2a5d8::t_fe1c3ddac8a4c1 2-3
+.github/workflows/release-fork.yml
+  s_7a494fcda2a5d8::t_c888135897dcda 1-277,282-283,285-350
+  s_7a494fcda2a5d8::t_c63d4eafbbf7f1 278-281,284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "913d909c1b25e6b9e531ec15b9a6bbc22e32cebf",
+  "prompts": {},
+  "sessions": {
+    "s_7a494fcda2a5d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ce59750f-7040-4a1a-a1bc-0d0370ca26d3",
+        "model": "claude-opus-5"
+      },
+      "human_author": "doublemine <doublemine@doubleminedeMacBook-Pro.local>"
+    }
+  }
+}
