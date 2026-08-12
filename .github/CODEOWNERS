@@ -1,2 +1,5 @@
 # GitHub automation controls CI, releases, and repository policy metadata.
-.github/ @svarlamov @acunniffe
+# Fork-local owner: the upstream maintainers are not collaborators here, and
+# leaving them listed makes every pull request report an unknown code owner.
+# Must be a user or an @org/team -- the `litjourney` org itself is not valid here.
+.github/ @Doublemine
