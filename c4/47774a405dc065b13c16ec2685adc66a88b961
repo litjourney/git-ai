@@ -1,0 +1,19 @@
+.github/workflows/intellij-build.yml
+  s_7a494fcda2a5d8::t_3c3cbf3e21418a 10-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "c447774a405dc065b13c16ec2685adc66a88b961",
+  "prompts": {},
+  "sessions": {
+    "s_7a494fcda2a5d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ce59750f-7040-4a1a-a1bc-0d0370ca26d3",
+        "model": "claude-opus-5"
+      },
+      "human_author": "doublemine <doublemine@doubleminedeMacBook-Pro.local>"
+    }
+  }
+}
