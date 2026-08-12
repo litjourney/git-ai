@@ -333,6 +333,8 @@ pub struct ConfigPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_attributes: Option<HashMap<String, String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git_ai_hooks: Option<HashMap<String, Vec<String>>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feature_flags: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub codex_hooks_format: Option<String>,
@@ -1724,6 +1726,9 @@ fn apply_test_config_patch(config: &mut Config) {
         }
         if let Some(custom_attributes) = patch.custom_attributes {
             config.custom_attributes = custom_attributes;
+        }
+        if let Some(git_ai_hooks) = patch.git_ai_hooks {
+            config.git_ai_hooks = git_ai_hooks;
         }
         if let Some(author) = patch.author {
             config.author = author.normalized();

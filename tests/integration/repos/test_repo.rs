@@ -1246,6 +1246,12 @@ impl TestRepo {
                 serde_json::Value::Object(attrs_map),
             );
         }
+        if let Some(git_ai_hooks) = &patch.git_ai_hooks {
+            config.insert(
+                "git_ai_hooks".to_string(),
+                serde_json::to_value(git_ai_hooks).expect("failed to serialize test git_ai_hooks"),
+            );
+        }
         if let Some(author) = &patch.author {
             config.insert(
                 "author".to_string(),

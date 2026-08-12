@@ -5,6 +5,7 @@ use crate::config::Config;
 use crate::git::repository::Repository;
 #[cfg(windows)]
 use crate::utils::CREATE_NO_WINDOW;
+use crate::utils::normalize_to_posix;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -17,6 +18,7 @@ struct RepoHookContext {
     repo_name: String,
     branch: String,
     is_default_branch: bool,
+    work_dir: String,
 }
 
 /// Dispatch configured `git_ai_hooks.post_notes_updated` shell commands.
@@ -55,6 +57,7 @@ pub(crate) fn post_notes_updated_refs<'a>(
     let repo_name = context.repo_name;
     let branch = context.branch;
     let is_default_branch = context.is_default_branch;
+    let work_dir = context.work_dir;
     let payload = notes
         .map(|(commit_sha, note_content)| {
             serde_json::json!({
@@ -64,6 +67,7 @@ pub(crate) fn post_notes_updated_refs<'a>(
                 "branch": branch.as_str(),
                 "is_default_branch": is_default_branch,
                 "note_content": note_content,
+                "work_dir": work_dir.as_str(),
             })
         })
         .collect::<Vec<_>>();
@@ -258,10 +262,17 @@ fn build_repo_hook_context(repo: &Repository) -> RepoHookContext {
         })
         .unwrap_or_else(|| "main".to_string());
 
+    // Already resolved when the Repository was opened, so this costs no git work.
+    let work_dir = repo
+        .workdir()
+        .map(|path| normalize_to_posix(&path.to_string_lossy()))
+        .unwrap_or_default();
+
     RepoHookContext {
         repo_url,
         repo_name,
         branch: branch.clone(),
         is_default_branch: branch == default_branch,
+        work_dir,
     }
 }
