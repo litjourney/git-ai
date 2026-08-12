@@ -277,8 +277,12 @@ jobs:
           echo "Generated install scripts for $VERSION from $REPO"
 
           # Guard against the upstream scripts changing shape: an unreplaced
-          # placeholder would silently send users to the upstream repository.
-          if grep -q "__REPO_PLACEHOLDER__" release/install.sh release/install.ps1; then
+          # assignment would silently send users to the upstream repository.
+          # Match the assignment lines only -- both scripts legitimately keep the
+          # literal placeholder in a comment and in their own "was I substituted?"
+          # fallback check, so scanning the whole file gives a false positive.
+          if grep -q '^REPO="__REPO_PLACEHOLDER__"' release/install.sh \
+            || grep -q '^[$]Repo = .__REPO_PLACEHOLDER__' release/install.ps1; then
             echo "::error::Install script still contains an unreplaced repo placeholder"
             exit 1
           fi
